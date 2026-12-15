@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from audit_kit.checks import CHECK_NAMES
+from audit_kit.checks.pii import redact
 from audit_kit.config import GroundingRule
 from audit_kit.models import CheckResult, OutputRecord, Status
 
@@ -50,7 +51,7 @@ def check_grounding(
         return result(Status.PASS, "no content words to ground")
     weak = [(s, score) for s, score in scored if score < rule.min_overlap]
     if weak:
-        detail = "; ".join(f'"{s[:90]}" overlap {score:.2f}' for s, score in weak)
+        detail = "; ".join(f'"{redact(s)[:90]}" overlap {score:.2f}' for s, score in weak)
         return result(Status.FAIL, f"{len(weak)} of {len(scored)} sentences below {rule.min_overlap:.2f}: {detail}")
     lowest = min(score for _, score in scored)
     return result(Status.PASS, f"{len(scored)} sentences grounded, lowest overlap {lowest:.2f}")

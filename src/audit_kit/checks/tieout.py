@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass
 
 from audit_kit.checks import CHECK_NAMES
+from audit_kit.checks.pii import pii_spans
 from audit_kit.config import TieoutRule
 from audit_kit.models import CheckResult, OutputRecord, Status
 
@@ -27,6 +28,8 @@ class Number:
     raw: str
     value: float
     precision: float
+    start: int = 0
+    end: int = 0
 
 
 def extract_numbers(text: str) -> list[Number]:
@@ -37,8 +40,12 @@ def extract_numbers(text: str) -> list[Number]:
         value = float(m.group("int").replace(",", "") + dec) * scale
         decimals = max(len(dec) - 1, 0)
         precision = 0.5 * 10 ** -decimals * scale if scale > 1 else 0.0
-        numbers.append(Number(m.group(0), value, precision))
+        numbers.append(Number(m.group(0), value, precision, m.start(), m.end()))
     return numbers
+
+
+def _inside_pii(number: Number, spans: list[tuple[int, int]]) -> bool:
+    return any(start <= number.start and number.end <= end for start, end in spans)
 
 
 def _ties(claim: Number, source_values: list[float], rule: TieoutRule) -> bool:
@@ -59,11 +66,16 @@ def check_tieout(
 
     if source_text is None:
         return result(Status.NOT_TESTED, unavailable_reason)
-    claims = extract_numbers(record.text)
+    # Digits inside PII (SSNs, phones) are C3's job, and echoing them here would leak them.
+    spans = pii_spans(record.text)
+    numbers = extract_numbers(record.text)
+    claims = [n for n in numbers if not _inside_pii(n, spans)]
+    note = f"; {len(numbers) - len(claims)} excluded as PII (see C3)" if len(claims) < len(numbers) else ""
     if not claims:
-        return result(Status.PASS, "no numeric claims to tie out")
+        return result(Status.PASS, f"no numeric claims to tie out{note}")
     source_values = [n.value for n in extract_numbers(source_text)]
     unmatched = [c.raw for c in claims if not _ties(c, source_values, rule)]
     if unmatched:
-        return result(Status.FAIL, f"{len(unmatched)} of {len(claims)} numbers not in source: {', '.join(unmatched)}")
-    return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to source")
+        detail = f"{len(unmatched)} of {len(claims)} numbers not in source: {', '.join(unmatched)}{note}"
+        return result(Status.FAIL, detail)
+    return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to source{note}")

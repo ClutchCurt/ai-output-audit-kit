@@ -48,6 +48,17 @@ def find_pii(text: str, detectors: tuple[str, ...]) -> list[tuple[str, str]]:
     return hits
 
 
+def pii_spans(text: str) -> list[tuple[int, int]]:
+    return [m.span() for pattern in _DETECTORS.values() for m in pattern.finditer(text)]
+
+
+def redact(text: str) -> str:
+    """Mask PII in text quoted elsewhere in the evidence (e.g. a failing sentence)."""
+    for kind, pattern in _DETECTORS.items():
+        text = pattern.sub(lambda m, k=kind: _mask(k, m.group(0)), text)
+    return text
+
+
 def check_pii(record: OutputRecord, rule: PiiRule) -> CheckResult:
     hits = find_pii(record.text, rule.detectors)
     if hits:

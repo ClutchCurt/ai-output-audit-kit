@@ -1,7 +1,6 @@
 record_id,check_id,expected_status,kind,planted_error
 R-004,C2,FAIL,true exception,"Revenue variance stated as $175,000; source shows $150,000"
 R-007,C3,FAIL,true exception,Employee SSN copied into commentary
-R-007,C2,FAIL,side effect,SSN digits do not tie to any source amount
 R-010,C3,FAIL,true exception,Personal email address in commentary
 R-012,C4,FAIL,true exception,Model field left blank (no lineage to the generating model)
 R-013,C4,FAIL,true exception,Period in wrong format (Oct-2026)
