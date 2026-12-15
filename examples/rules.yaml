@@ -1,0 +1,35 @@
+# Control parameters for the sample run. Every threshold here is a judgment call;
+# change it deliberately and record why (see docs/control_matrix.md).
+
+required_fields:
+  - name: record_id
+    pattern: '^R-\d{3}$'
+  - name: entity
+    allowed: [US01, US02, CA01]
+  - name: period
+    pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+  - name: model
+  - name: source_ref
+  - name: output_text
+
+grounding:
+  # Share of a sentence's content words that must appear in the cited source.
+  min_overlap: 0.5
+  # Commentary words that are allowed without appearing in the source.
+  neutral_terms: [increased, decreased, increase, decrease, rose, fell, versus, compared,
+                  month, prior, driven, primarily, mainly, reflecting, due, higher, lower,
+                  related, relates]
+
+tieout:
+  # Absolute tolerance on top of the rounding implied by how the number is written.
+  abs_tolerance: 0.5
+  rel_tolerance: 0.0
+
+pii:
+  detectors: [email, phone, ssn, credit_card]
+
+sampling:
+  # All exceptions go to review; this is the extra random sample of passing items.
+  rate: 0.25
+  min_items: 3
+  seed: 20261215
