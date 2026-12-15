@@ -1,0 +1,69 @@
+"""C2: every number in the AI output must tie to a number in the cited source.
+
+Matching is by magnitude, within the precision the output itself implies
+("$0.15 million" means 145,000-155,000) plus configured tolerances.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from audit_kit.checks import CHECK_NAMES
+from audit_kit.config import TieoutRule
+from audit_kit.models import CheckResult, OutputRecord, Status
+
+CHECK_ID = "C2"
+
+_NUMBER = re.compile(
+    r"(?<![\w.])(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
+    r"(?:\s?(?P<scale>thousand|million|billion|bn|[kKmM])\b)?",
+)
+_SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "bn": 1e9, "billion": 1e9}
+
+
+@dataclass(frozen=True)
+class Number:
+    raw: str
+    value: float
+    precision: float
+
+
+def extract_numbers(text: str) -> list[Number]:
+    numbers = []
+    for m in _NUMBER.finditer(text):
+        dec = m.group("dec") or ""
+        scale = _SCALES.get((m.group("scale") or "").lower(), 1.0)
+        value = float(m.group("int").replace(",", "") + dec) * scale
+        decimals = max(len(dec) - 1, 0)
+        precision = 0.5 * 10 ** -decimals * scale if scale > 1 else 0.0
+        numbers.append(Number(m.group(0), value, precision))
+    return numbers
+
+
+def _ties(claim: Number, source_values: list[float], rule: TieoutRule) -> bool:
+    return any(
+        abs(claim.value - s) <= max(claim.precision, rule.abs_tolerance, rule.rel_tolerance * s)
+        for s in source_values
+    )
+
+
+def check_tieout(
+    record: OutputRecord,
+    source_text: str | None,
+    rule: TieoutRule,
+    unavailable_reason: str = "source document not available",
+) -> CheckResult:
+    def result(status: Status, detail: str) -> CheckResult:
+        return CheckResult(record.record_id, CHECK_ID, CHECK_NAMES[CHECK_ID], status, detail)
+
+    if source_text is None:
+        return result(Status.NOT_TESTED, unavailable_reason)
+    claims = extract_numbers(record.text)
+    if not claims:
+        return result(Status.PASS, "no numeric claims to tie out")
+    source_values = [n.value for n in extract_numbers(source_text)]
+    unmatched = [c.raw for c in claims if not _ties(c, source_values, rule)]
+    if unmatched:
+        return result(Status.FAIL, f"{len(unmatched)} of {len(claims)} numbers not in source: {', '.join(unmatched)}")
+    return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to source")
