@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2026-10,Revenue,845000,910000,-65000,-7.1,Delayed shipments to two distributor customers
+US02,2026-10,Freight expense,38400,27900,10500,37.6,Expedited freight on order 482913057 after a carrier delay
+US02,2026-10,Rent expense,42000,42000,0,0.0,No change under the current warehouse lease
+US02,2026-10,Professional fees,26500,11000,15500,140.9,External audit fieldwork billed in October
+US02,2026-10,Utilities,7300,6900,400,5.8,Seasonal heating costs at the warehouse

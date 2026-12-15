@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2026-10,Revenue,1250000,1100000,150000,13.6,New enterprise contracts signed in October
+US01,2026-10,Cost of goods sold,610000,560000,50000,8.9,Higher volume shipped to enterprise customers
+US01,2026-10,Salaries and wages,320000,305000,15000,4.9,Annual merit increases effective October
+US01,2026-10,Software subscriptions,48000,36000,12000,33.3,Renewal of analytics platform licenses
+US01,2026-10,Travel and entertainment,9500,14200,-4700,-33.1,Reduced conference attendance

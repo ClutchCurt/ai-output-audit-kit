@@ -1,0 +1,5 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2026-10,Revenue,512000,498000,14000,2.8,Price increase on subscription renewals
+CA01,2026-10,Salaries and wages,188000,201000,-13000,-6.5,Two open engineering roles not yet backfilled
+CA01,2026-10,Marketing expense,22000,35500,-13500,-38.0,Trade show spend shifted to November
+CA01,2026-10,Bank fees,1850,1720,130,7.6,Higher wire transfer volume

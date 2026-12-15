@@ -1,0 +1,5 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2026-11,Revenue,1310000,1250000,60000,4.8,Full month of enterprise contracts signed in October
+US01,2026-11,Cost of goods sold,655000,610000,45000,7.4,Higher volume shipped to enterprise customers
+US01,2026-11,Marketing expense,41000,18000,23000,127.8,Trade show spend moved from October
+US01,2026-11,Travel and entertainment,16800,9500,7300,76.8,Sales team travel for trade show
