@@ -18,6 +18,9 @@ RULE = TieoutRule(abs_tolerance=0.5)
         ("13.6%", 13.6),
         ("$0.15 million", 150_000),
         ("$150K", 150_000),
+        ("$3.4B", 3_400_000_000),
+        ("$1.2mm", 1_200_000),
+        ("$1.2 Million", 1_200_000),
     ],
 )
 def test_number_formats_parse_to_magnitudes(text, value):
@@ -43,6 +46,11 @@ def test_rounded_amount_ties_within_its_stated_precision():
     # "$0.15 million" is only precise to +/- $5,000, so it ties to 150,000 but "$0.16 million" does not.
     assert check_tieout(make_record("Revenue rose $0.15 million."), SOURCE, RULE).status is Status.PASS
     assert check_tieout(make_record("Revenue rose $0.16 million."), SOURCE, RULE).status is Status.FAIL
+
+
+def test_whole_number_scaled_claim_cannot_tie_loosely():
+    # "$2 million" must not tie to 1,250,000 just because it's written without decimals.
+    assert check_tieout(make_record("Revenue was $2 million."), SOURCE, RULE).status is Status.FAIL
 
 
 def test_missing_source_is_not_tested_rather_than_passed():

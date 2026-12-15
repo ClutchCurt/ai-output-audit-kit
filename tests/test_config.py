@@ -16,6 +16,11 @@ def test_example_rules_load(examples_dir):
         ({"sampling": {"rate": 1.5}}, "sampling.rate must be"),
         ({"pii": {"detectors": ["passport"]}}, "unknown pii detectors"),
         ({"required_fields": [{"name": "period", "pattern": "("}]}, "bad pattern"),
+        ({"grounding": {"min_overlp": 0.99}}, "unknown keys in grounding"),
+        ({"required_fields": [{"name": "period", "patern": "x"}]}, "unknown keys in required field"),
+        ({"grounding": {"min_overlap": float("nan")}}, "finite number"),
+        ({"tieout": {"abs_tolerance": float("inf")}}, "finite number"),
+        ({"required_fields": [{"name": "entity", "allowed": "US01"}]}, "must be a list"),
     ],
 )
 def test_bad_config_fails_fast_with_clear_message(raw, message):

@@ -13,7 +13,7 @@ CHECK_ID = "C5"
 
 def select_sample(record_ids: Iterable[str], exception_ids: set[str], rule: SamplingRule) -> dict[str, str]:
     passing = sorted(set(record_ids) - exception_ids)
-    size = min(len(passing), max(rule.min_items, math.ceil(rule.rate * len(passing))))
+    size = min(len(passing), max(rule.min_items, math.ceil(round(rule.rate * len(passing), 9))))
     picks = random.Random(rule.seed).sample(passing, size)
     sample = {rid: "exception: every exception is reviewed" for rid in exception_ids}
     sample.update({rid: f"random selection from passing items (seed {rule.seed})" for rid in picks})

@@ -79,6 +79,26 @@ def test_source_ref_cannot_escape_the_sources_directory(tmp_path, examples_dir):
     assert c1["status"] == "NOT_TESTED" and "outside the sources directory" in c1["detail"]
 
 
+def test_non_utf8_files_are_handled_not_crashed(tmp_path, examples_dir, capsys):
+    # Excel's plain "CSV" save is cp1252. A bad source is NOT_TESTED; a bad outputs file exits 2.
+    sources = tmp_path / "sources"
+    sources.mkdir()
+    (sources / "bad.csv").write_bytes("account,driver\nRevenue,Caf\xe9 sales\n".encode("cp1252"))
+    outputs = tmp_path / "outputs.csv"
+    outputs.write_text("record_id,source_ref,output_text\nR-001,bad.csv,Revenue rose.\n", encoding="utf-8")
+    out = tmp_path / "out"
+    assert main(["run", str(outputs), "--rules", str(examples_dir / "rules.yaml"),
+                 "--sources", str(sources), "--out", str(out)]) == 0
+    evidence = json.loads((out / "evidence_log.json").read_text(encoding="utf-8"))
+    c1 = next(r for r in evidence["results"] if r["check_id"] == "C1")
+    assert c1["status"] == "NOT_TESTED" and "not UTF-8" in c1["detail"]
+
+    outputs.write_bytes("record_id,output_text\nR-001,Caf\xe9\n".encode("cp1252"))
+    assert main(["run", str(outputs), "--rules", str(examples_dir / "rules.yaml"),
+                 "--sources", str(sources), "--out", str(out)]) == 2
+    assert "not UTF-8" in capsys.readouterr().err
+
+
 def test_bad_rules_file_exits_with_config_error(tmp_path, examples_dir, capsys):
     rules = tmp_path / "rules.yaml"
     rules.write_text("sampling: {rate: 2}\n", encoding="utf-8")

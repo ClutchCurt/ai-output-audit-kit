@@ -20,6 +20,7 @@ def test_email_and_phone_are_flagged():
     result = check_pii(make_record("Call 415-555-0134 or email jane.doe@example.com."), RULE)
     assert result.status is Status.FAIL
     assert "email" in result.detail and "phone" in result.detail
+    assert "phone" in check_pii(make_record("Call (415)555-0134."), RULE).detail
 
 
 def test_dollar_amounts_and_percentages_are_not_pii():

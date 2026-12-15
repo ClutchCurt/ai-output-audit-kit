@@ -17,11 +17,16 @@ class InputError(ValueError):
 def load_outputs(path: Path) -> tuple[OutputRecord, ...]:
     if not path.is_file():
         raise InputError(f"outputs file not found: {path}")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if not reader.fieldnames:
-            raise InputError(f"outputs file has no header row: {path}")
-        records = tuple(OutputRecord.from_row(i, row) for i, row in enumerate(reader, start=2))
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames:
+                raise InputError(f"outputs file has no header row: {path}")
+            records = tuple(OutputRecord.from_row(i, row) for i, row in enumerate(reader, start=2))
+    except UnicodeDecodeError as exc:
+        raise InputError(f"outputs file is not UTF-8 (re-save as 'CSV UTF-8'): {path}: {exc.reason}") from exc
+    except (OSError, csv.Error) as exc:
+        raise InputError(f"cannot read outputs file {path}: {exc}") from exc
     if not records:
         raise InputError(f"outputs file has no rows: {path}")
     ids = [r.record_id for r in records]
@@ -35,13 +40,21 @@ def load_source(sources_dir: Path, ref: str) -> tuple[str | None, str]:
     """Return (text, "") or (None, reason the source could not be used)."""
     if not ref:
         return None, "source_ref is blank"
-    base = sources_dir.resolve()
-    path = (base / ref).resolve()
+    try:
+        base = sources_dir.resolve()
+        path = (base / ref).resolve()
+    except (OSError, ValueError):
+        return None, "source_ref is not a valid path"
     if base not in path.parents:
         return None, f"source_ref points outside the sources directory: {ref}"
     if not path.is_file():
         return None, f"source file not found: {ref}"
-    text = path.read_text(encoding="utf-8-sig")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return None, f"source file is not UTF-8: {ref}"
+    except OSError as exc:
+        return None, f"cannot read source file {ref}: {exc.strerror}"
     if path.suffix.lower() == ".csv":
         # Re-join cells with a separator that cannot be confused with a thousands comma.
         text = "\n".join(" | ".join(row) for row in csv.reader(io.StringIO(text)))

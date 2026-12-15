@@ -76,12 +76,13 @@ R-017 is on purpose. A missed SSN can't be undone, while a false flag costs a re
 - **Not tested is not passed.** If the cited source is missing or points outside the sources folder, C1 and C2 report `NOT_TESTED`. Those records count as exceptions and go to review.
 - **Reproducible sampling.** The sample is drawn with `random.Random(seed)` over sorted record IDs, so the same inputs and seed always give the same selection.
 - **The evidence doesn't leak.** PII is masked in the evidence. Numbers inside PII are left out of the tie-out so they aren't echoed back. Evidence CSV cells are guarded against spreadsheet formula injection, and the HTML escapes all output text.
-- **Fail fast on config.** Unknown keys, out-of-range thresholds and bad regexes in `rules.yaml` stop the run (exit code 2) instead of quietly falling back to defaults.
+- **Fail fast on config.** Unknown keys (at any level), out-of-range or non-finite thresholds and bad regexes in `rules.yaml` stop the run (exit code 2) instead of quietly falling back to defaults. Unreadable or non-UTF-8 inputs are reported, not crashed on.
 - **The review date is blank on purpose.** The tool fills in the date the sheet was *prepared*. The *review* date and the conclusion are left for the reviewer, since dating a review before it happens defeats the control.
 - **Minimal dependencies.** Standard library, plus `pyyaml` for config and `pytest` for tests. No ML models, so results are deterministic and explainable line by line.
 
 ## Limitations
 
+- **The grounding tokenizer is ASCII-only.** Output with no recognizable English words is reported as NOT_TESTED, not passed.
 - **Grounding is lexical, not semantic.** A faithful paraphrase can fail, and a sentence that reuses source words in a false way ("revenue fell" when it rose) can pass. Direction words aren't verified.
 - **Tie-out matches magnitudes, not meaning.** It confirms each number exists in the source, not that it's attached to the right account. Signs are ignored, and a common number (like `10`) can match by coincidence.
 - **PII detection is regex only.** It doesn't detect names or addresses, phone formats are US-style, and it produces false positives (see R-017).

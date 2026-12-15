@@ -12,7 +12,7 @@ CHECK_ID = "C3"
 
 _DETECTORS = {
     "email": re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"),
-    "phone": re.compile(r"(?<![\d-])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\d-])"),
+    "phone": re.compile(r"(?<![\d-])(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?![\d-])"),
     # Dashes optional on purpose: an unformatted SSN is still an SSN. Known cost: bare 9-digit IDs match.
     "ssn": re.compile(r"(?<![\d-])\d{3}-?\d{2}-?\d{4}(?![\d-])"),
     "credit_card": re.compile(r"(?<!\d)(?:\d[ -]?){12,15}\d(?!\d)"),

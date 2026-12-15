@@ -18,9 +18,12 @@ CHECK_ID = "C2"
 
 _NUMBER = re.compile(
     r"(?<![\w.])(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
-    r"(?:\s?(?P<scale>thousand|million|billion|bn|[kKmM])\b)?",
+    r"(?:\s?(?P<scale>thousand|million|billion|bn|mm|[kmb])\b)?",
+    re.IGNORECASE,
 )
-_SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "bn": 1e9, "billion": 1e9}
+_SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mm": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9}
+# "$1 million" literally means +/- $0.5M; cap implied rounding so loose wording can't tie to anything.
+_MAX_IMPLIED_PRECISION = 0.05
 
 
 @dataclass(frozen=True)
@@ -39,7 +42,8 @@ def extract_numbers(text: str) -> list[Number]:
         scale = _SCALES.get((m.group("scale") or "").lower(), 1.0)
         value = float(m.group("int").replace(",", "") + dec) * scale
         decimals = max(len(dec) - 1, 0)
-        precision = 0.5 * 10 ** -decimals * scale if scale > 1 else 0.0
+        implied = 0.5 * 10 ** -decimals * scale if scale > 1 else 0.0
+        precision = min(implied, _MAX_IMPLIED_PRECISION * value)
         numbers.append(Number(m.group(0), value, precision, m.start(), m.end()))
     return numbers
 

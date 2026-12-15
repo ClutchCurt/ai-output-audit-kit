@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -83,17 +84,33 @@ def parse_rules(raw: Any) -> Rules:
     )
 
 
+_SECTION_KEYS = {
+    "grounding": {"min_overlap", "neutral_terms"},
+    "tieout": {"abs_tolerance", "rel_tolerance"},
+    "pii": {"detectors"},
+    "sampling": {"rate", "min_items", "seed"},
+}
+_FIELD_KEYS = {"name", "pattern", "allowed"}
+
+
+def _reject_unknown(keys: Any, allowed: set[str], where: str) -> None:
+    unknown = set(keys) - allowed
+    if unknown:
+        raise ConfigError(f"unknown keys in {where}: {sorted(unknown)}; allowed: {sorted(allowed)}")
+
+
 def _section(raw: dict, key: str) -> dict:
     value = raw.get(key) or {}
     if not isinstance(value, dict):
         raise ConfigError(f"'{key}' must be a mapping")
+    _reject_unknown(value, _SECTION_KEYS[key], key)
     return value
 
 
 def _number(section: dict, key: str, default: float, low: float, high: float | None, name: str) -> float:
     value = section.get(key, default)
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ConfigError(f"{name}.{key} must be a number")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ConfigError(f"{name}.{key} must be a finite number")
     if value < low or (high is not None and value > high):
         bound = f"[{low}, {high}]" if high is not None else f">= {low}"
         raise ConfigError(f"{name}.{key} must be {bound}, got {value}")
@@ -108,13 +125,18 @@ def _parse_fields(items: Any) -> tuple[FieldRule, ...]:
         spec = {"name": item} if isinstance(item, str) else item
         if not isinstance(spec, dict) or not spec.get("name"):
             raise ConfigError(f"each required field needs a 'name': {item!r}")
+        _reject_unknown(spec, _FIELD_KEYS, f"required field '{spec['name']}'")
         pattern = spec.get("pattern")
         if pattern is not None:
+            if not isinstance(pattern, str):
+                raise ConfigError(f"pattern for field '{spec['name']}' must be a string")
             try:
                 re.compile(pattern)
             except re.error as exc:
                 raise ConfigError(f"bad pattern for field '{spec['name']}': {exc}") from exc
         allowed = spec.get("allowed")
+        if allowed is not None and not isinstance(allowed, list):
+            raise ConfigError(f"allowed for field '{spec['name']}' must be a list")
         rules.append(
             FieldRule(
                 name=str(spec["name"]),
@@ -129,6 +151,9 @@ def _parse_grounding(section: dict) -> GroundingRule:
     terms = section.get("neutral_terms", [])
     if not isinstance(terms, list):
         raise ConfigError("grounding.neutral_terms must be a list")
+    multiword = [t for t in terms if len(str(t).split()) != 1]
+    if multiword:
+        raise ConfigError(f"grounding.neutral_terms must be single words, got {multiword}")
     return GroundingRule(
         min_overlap=_number(section, "min_overlap", 0.5, 0.0, 1.0, "grounding"),
         neutral_terms=frozenset(str(t).lower() for t in terms),

@@ -40,6 +40,10 @@ def check_grounding(
 
     if source_text is None:
         return result(Status.NOT_TESTED, unavailable_reason)
+    if not record.text.strip():
+        return result(Status.NOT_TESTED, "output text is blank")
+    if not content_tokens(record.text):
+        return result(Status.NOT_TESTED, "no recognizable words to ground (tokenizer is ASCII-only)")
     source = content_tokens(source_text)
     neutral = {_stem(t) for t in rule.neutral_terms}
     scored = []

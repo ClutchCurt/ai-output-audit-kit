@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from audit_kit.checks import CHECK_NAMES
+from audit_kit.checks.pii import redact
 from audit_kit.config import FieldRule
 from audit_kit.models import CheckResult, OutputRecord, Status
 
@@ -15,10 +16,11 @@ def _field_problem(record: OutputRecord, rule: FieldRule) -> str | None:
     value = record.fields.get(rule.name, "")
     if not value:
         return f"{rule.name}: missing"
+    shown = redact(value)[:60]
     if rule.pattern and not re.fullmatch(rule.pattern, value):
-        return f"{rule.name}: '{value}' does not match {rule.pattern}"
+        return f"{rule.name}: '{shown}' does not match {rule.pattern}"
     if rule.allowed is not None and value not in rule.allowed:
-        return f"{rule.name}: '{value}' not in {list(rule.allowed)}"
+        return f"{rule.name}: '{shown}' not in {list(rule.allowed)}"
     return None
 
 

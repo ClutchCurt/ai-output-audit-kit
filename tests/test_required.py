@@ -28,6 +28,12 @@ def test_pattern_and_allowed_values_are_enforced():
     assert "period" in result.detail and "entity" in result.detail
 
 
+def test_invalid_field_value_is_redacted_in_evidence():
+    result = check_required(make_record("text", entity="jane@x.com 987-65-4321"), RULES)
+    assert result.status is Status.FAIL
+    assert "987-65-4321" not in result.detail and "jane@x.com" not in result.detail
+
+
 def test_column_absent_from_file_fails():
     record = make_record("text")
     rules = (FieldRule("approver"),)
