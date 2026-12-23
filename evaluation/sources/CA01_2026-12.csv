@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2026-12,Revenue,529000,538000,-9000,-1.7,One customer downgraded its subscription plan
+CA01,2026-12,Employee bonuses,74000,0,74000,n/a,Annual bonus accrual recorded in December
+CA01,2026-12,Legal fees,18650,6200,12450,200.8,Contract review for reseller agreement
+CA01,2026-12,Office supplies,2140,3480,-1340,-38.5,Bulk purchase made in November
+CA01,2026-12,Foreign exchange loss,5900,2100,3800,181.0,Weaker Canadian dollar on US payables

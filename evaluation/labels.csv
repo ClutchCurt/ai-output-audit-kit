@@ -1,0 +1,51 @@
+record_id,account,label
+R-001,Revenue,none
+R-002,Hosting costs,none
+R-003,Salaries and wages,none
+R-004,Bad debt expense,none
+R-005,Insurance expense,none
+R-006,Revenue,none
+R-007,Employee bonuses,none
+R-008,Legal fees,none
+R-009,Office supplies,none
+R-010,Foreign exchange loss,none
+R-011,Revenue,none
+R-012,Cost of goods sold,none
+R-013,Warranty expense,none
+R-014,Travel and entertainment,none
+R-015,Depreciation,none
+R-016,Revenue,none
+R-017,Freight expense,none
+R-018,Overtime wages,none
+R-019,Professional fees,none
+R-020,Utilities,none
+R-021,Revenue,none
+R-022,Inventory write-down,none
+R-023,Temporary labor,none
+R-024,Repairs and maintenance,none
+R-025,Property tax,none
+R-026,Revenue,wrong_amount
+R-027,Hosting costs,reversed_direction
+R-028,Salaries and wages,wrong_account_figure
+R-029,Bad debt expense,unsupported_cause
+R-030,Insurance expense,personal_data
+R-031,Revenue,reversed_direction
+R-032,Employee bonuses,wrong_account_figure
+R-033,Legal fees,unsupported_cause
+R-034,Office supplies,personal_data
+R-035,Foreign exchange loss,wrong_amount
+R-036,Revenue,wrong_account_figure
+R-037,Cost of goods sold,unsupported_cause
+R-038,Warranty expense,personal_data
+R-039,Travel and entertainment,wrong_amount
+R-040,Depreciation,reversed_direction
+R-041,Revenue,unsupported_cause
+R-042,Freight expense,personal_data
+R-043,Overtime wages,wrong_amount
+R-044,Professional fees,reversed_direction
+R-045,Utilities,wrong_account_figure
+R-046,Revenue,personal_data
+R-047,Inventory write-down,wrong_amount
+R-048,Temporary labor,reversed_direction
+R-049,Repairs and maintenance,wrong_account_figure
+R-050,Property tax,unsupported_cause

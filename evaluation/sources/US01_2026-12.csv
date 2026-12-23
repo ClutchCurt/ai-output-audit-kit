@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2026-12,Revenue,1476000,1310000,166000,12.7,Year-end hardware orders from enterprise customers
+US01,2026-12,Cost of goods sold,742000,655000,87000,13.3,Higher hardware volume and component costs
+US01,2026-12,Warranty expense,27300,19800,7500,37.9,Reserve increased for new hardware line
+US01,2026-12,Travel and entertainment,8200,16800,-8600,-51.2,Fewer sales trips during holidays
+US01,2026-12,Depreciation,56400,51900,4500,8.7,New assembly equipment placed in service

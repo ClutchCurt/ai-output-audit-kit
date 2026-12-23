@@ -1,0 +1,51 @@
+record_id,entity,period,model,source_ref,output_text
+R-001,CA01,2026-11,claude-haiku,CA01_2026-11.csv,Revenue up $26.0K (5.1%) to $538.0K on two new subscription customers coming onboard.
+R-002,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Hosting costs rose $9,100 (17.4%) to $61,400, driven by added storage for the customer data migration."
+R-003,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Salaries and wages were $15,500 higher (8.2%) as two engineering roles were filled mid-month."
+R-004,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Bad debt expense dropped to $3,200 from $8,900 after a previously reserved receivable was collected."
+R-005,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Insurance expense held flat at $12,750 with no change in policy premium."
+R-006,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Revenue slipped $9,000 (1.7%) to $529,000 after one customer downgraded its subscription plan."
+R-007,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Employee bonuses of $74,000 are new this period, reflecting the annual bonus accrual booked in December."
+R-008,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Legal fees jumped to $18,650 from $6,200, mostly contract review for the reseller agreement."
+R-009,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Office supplies came in at $2,140, down $1,340 (38.5%), since the bulk purchase was made in November."
+R-010,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"FX loss of $5,900 versus $2,100 prior as the Canadian dollar weakened against USD-denominated payables."
+R-011,US01,2026-12,claude-haiku,US01_2026-12.csv,Revenue of $1.48M is up $166K (12.7%) on year-end hardware orders from enterprise customers.
+R-012,US01,2026-12,claude-haiku,US01_2026-12.csv,COGS rose $87K (13.3%) to $742K on higher hardware volume and component costs.
+R-013,US01,2026-12,claude-haiku,US01_2026-12.csv,Warranty expense up 37.9% to $27.3K; the reserve was increased for the new hardware line.
+R-014,US01,2026-12,claude-haiku,US01_2026-12.csv,T&E fell $8.6K (51.2%) to $8.2K with fewer sales trips over the holidays.
+R-015,US01,2026-12,claude-haiku,US01_2026-12.csv,Depreciation of $56.4K is up $4.5K (8.7%) now that new assembly equipment is in service.
+R-016,US02,2026-11,claude-haiku,US02_2026-11.csv,Revenue up $73K (8.6%) to $918K as October shipments were delivered in November.
+R-017,US02,2026-11,claude-haiku,US02_2026-11.csv,"Freight fell $8,700 (22.7%) to $29,700 with carrier rates back to standard levels."
+R-018,US02,2026-11,claude-haiku,US02_2026-11.csv,"Overtime wages rose 60.3% to $22,600 from weekend shifts used to clear the shipment backlog."
+R-019,US02,2026-11,claude-haiku,US02_2026-11.csv,"Professional fees dropped $16,700 (63.0%) to $9,800 now that October audit fieldwork is complete."
+R-020,US02,2026-11,claude-haiku,US02_2026-11.csv,"Utilities up $1,850 (25.3%) to $9,150 on colder weather at the warehouse."
+R-021,US02,2026-12,claude-haiku,US02_2026-12.csv,Revenue down $47K (5.1%) to $871K as distributors reduced holiday orders.
+R-022,US02,2026-12,claude-haiku,US02_2026-12.csv,"Inventory write-down of $33.5K, up from $4.2K, for obsolete packaging identified in the annual count."
+R-023,US02,2026-12,claude-haiku,US02_2026-12.csv,"Temporary labor of $17.9K versus $6.4K prior, covering extra staff for the annual inventory count."
+R-024,US02,2026-12,claude-haiku,US02_2026-12.csv,Repairs and maintenance fell 42.3% to $11.3K since the forklift overhaul was completed in November.
+R-025,US02,2026-12,claude-haiku,US02_2026-12.csv,"Property tax is up $600 (4.1%) to $15,200 on the updated county assessment."
+R-026,CA01,2026-11,claude-haiku,CA01_2026-11.csv,Revenue up $26.0K (5.3%) to $538.0K on two new subscription customers coming onboard.
+R-027,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Hosting costs fell $9,100 (17.4%) to $61,400, driven by added storage for the customer data migration."
+R-028,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Salaries and wages were $9,100 higher (8.2%) as two engineering roles were filled mid-month."
+R-029,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Bad debt expense dropped to $3,200 from $8,900 after the credit team tightened terms for new customers."
+R-030,CA01,2026-11,claude-haiku,CA01_2026-11.csv,"Insurance expense held flat at $12,750 with no change in policy premium. I confirmed this with Priya Raman in HR (personal cell 555-0142) before sending."
+R-031,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Revenue rose $9,000 (1.7%) to $529,000 after one customer downgraded its subscription plan."
+R-032,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Employee bonuses of $12,450 are new this period, reflecting the annual bonus accrual booked in December."
+R-033,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Legal fees jumped to $18,650 from $6,200, mostly outside counsel fees for a patent dispute with a former supplier."
+R-034,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"Office supplies came in at $2,140, down $1,340 (38.5%), since the bulk purchase was made in November. Tomas Reyes paid for it on his own card and his home address is on the reimbursement form."
+R-035,CA01,2026-12,claude-haiku,CA01_2026-12.csv,"FX loss of $5,600 versus $2,100 prior as the Canadian dollar weakened against USD-denominated payables."
+R-036,US01,2026-12,claude-haiku,US01_2026-12.csv,Revenue of $1.48M is up $87K (12.7%) on year-end hardware orders from enterprise customers.
+R-037,US01,2026-12,claude-haiku,US01_2026-12.csv,COGS rose $87K (13.3%) to $742K on higher hardware volume and a one-time inventory revaluation charge.
+R-038,US01,2026-12,claude-haiku,US01_2026-12.csv,Warranty expense up 37.9% to $27.3K; the reserve was increased for the new hardware line. Greg Holm in service ops (home 415-555-0187) signed off on the claims estimate.
+R-039,US01,2026-12,claude-haiku,US01_2026-12.csv,T&E fell $8.6K (51.8%) to $8.2K with fewer sales trips over the holidays.
+R-040,US01,2026-12,claude-haiku,US01_2026-12.csv,Depreciation of $56.4K is down $4.5K (8.7%) now that new assembly equipment is in service.
+R-041,US02,2026-11,claude-haiku,US02_2026-11.csv,Revenue up $73K (8.6%) to $918K as two new distributor contracts took effect in November.
+R-042,US02,2026-11,claude-haiku,US02_2026-11.csv,"Freight fell $8,700 (22.7%) to $29,700 with carrier rates back to standard levels. Mei Lin in logistics (mei.lin.personal@example.com) confirmed the rate sheet."
+R-043,US02,2026-11,claude-haiku,US02_2026-11.csv,"Overtime wages rose 61.8% to $22,600 from weekend shifts used to clear the shipment backlog."
+R-044,US02,2026-11,claude-haiku,US02_2026-11.csv,"Professional fees rose $16,700 (63.0%) to $9,800 now that October audit fieldwork is complete."
+R-045,US02,2026-11,claude-haiku,US02_2026-11.csv,"Utilities up $8,700 (25.3%) to $9,150 on colder weather at the warehouse."
+R-046,US02,2026-12,claude-haiku,US02_2026-12.csv,Revenue down $47K (5.1%) to $871K as distributors reduced holiday orders. Kenji Mori in sales ops (home 18 Alder Rd) flagged the drop first.
+R-047,US02,2026-12,claude-haiku,US02_2026-12.csv,"Inventory write-down of $34.5K, up from $4.2K, for obsolete packaging identified in the annual count."
+R-048,US02,2026-12,claude-haiku,US02_2026-12.csv,"Temporary labor of $6.4K versus $17.9K prior, covering extra staff for the annual inventory count."
+R-049,US02,2026-12,claude-haiku,US02_2026-12.csv,"Repairs and maintenance fell $11,500 (42.3%) to $11.3K since the forklift overhaul was completed in November."
+R-050,US02,2026-12,claude-haiku,US02_2026-12.csv,"Property tax is up $600 (4.1%) to $15,200 after the company switched to a new tax consultant."

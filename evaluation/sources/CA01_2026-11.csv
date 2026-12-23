@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2026-11,Revenue,538000,512000,26000,5.1,Two new subscription customers onboarded
+CA01,2026-11,Hosting costs,61400,52300,9100,17.4,Added storage for customer data migration
+CA01,2026-11,Salaries and wages,203500,188000,15500,8.2,Two engineering roles filled mid-month
+CA01,2026-11,Bad debt expense,3200,8900,-5700,-64.0,Collected a previously reserved receivable
+CA01,2026-11,Insurance expense,12750,12750,0,0.0,No change in policy premium

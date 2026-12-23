@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2026-11,Revenue,918000,845000,73000,8.6,Delayed October shipments delivered in November
+US02,2026-11,Freight expense,29700,38400,-8700,-22.7,Return to standard carrier rates
+US02,2026-11,Overtime wages,22600,14100,8500,60.3,Weekend shifts to clear shipment backlog
+US02,2026-11,Professional fees,9800,26500,-16700,-63.0,Audit fieldwork completed in October
+US02,2026-11,Utilities,9150,7300,1850,25.3,Colder weather at the warehouse

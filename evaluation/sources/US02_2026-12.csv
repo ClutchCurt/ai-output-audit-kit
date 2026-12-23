@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2026-12,Revenue,871000,918000,-47000,-5.1,Distributor customers reduced holiday orders
+US02,2026-12,Inventory write-down,33500,4200,29300,697.6,Obsolete packaging identified in annual count
+US02,2026-12,Temporary labor,17900,6400,11500,179.7,Extra staff for annual inventory count
+US02,2026-12,Repairs and maintenance,11300,19600,-8300,-42.3,Forklift overhaul completed in November
+US02,2026-12,Property tax,15200,14600,600,4.1,Updated county assessment
