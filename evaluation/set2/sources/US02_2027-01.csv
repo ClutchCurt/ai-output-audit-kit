@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2027-01,Revenue,802000,871000,-69000,-7.9,Two distributor customers delayed restocking
+US02,2027-01,Fuel costs,12700,10300,2400,23.3,Longer delivery routes during road closures
+US02,2027-01,Security services,8800,6100,2700,44.3,Overnight guard added after a break-in
+US02,2027-01,Inventory write-down,2600,33500,-30900,-92.2,Annual count adjustment recorded in December
+US02,2027-01,Telephone and internet,3150,2980,170,5.7,Backup connection installed at the warehouse

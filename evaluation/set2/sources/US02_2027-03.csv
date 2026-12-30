@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2027-03,Revenue,861000,889000,-28000,-3.1,Spring restocking finished in February
+US02,2027-03,Freight expense,35600,30100,5500,18.3,Rush delivery for a retail customer
+US02,2027-03,Repairs and maintenance,6800,13500,-6700,-49.6,Loading dock repair completed in February
+US02,2027-03,Property tax,15200,15200,0,0.0,Assessment unchanged
+US02,2027-03,Temporary labor,5400,9900,-4500,-45.5,Spring loading crew released

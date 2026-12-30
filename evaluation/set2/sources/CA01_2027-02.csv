@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2027-02,Revenue,533500,541000,-7500,-1.4,Refund issued to one enterprise subscriber
+CA01,2027-02,Consulting fees,27800,9600,18200,189.6,Outside help with billing system migration
+CA01,2027-02,Training and development,3900,7200,-3300,-45.8,Security course held in January
+CA01,2027-02,Interest expense,6150,6480,-330,-5.1,Scheduled principal payment on term loan
+CA01,2027-02,Contract labor,19500,12300,7200,58.5,Temporary support coverage during parental leave

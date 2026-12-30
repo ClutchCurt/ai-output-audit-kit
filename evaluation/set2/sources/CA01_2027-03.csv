@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2027-03,Revenue,566000,533500,32500,6.1,Three new subscription customers onboarded
+CA01,2027-03,Hosting costs,58300,63900,-5600,-8.8,Archived old customer data to cheaper storage
+CA01,2027-03,Travel and entertainment,11200,3400,7800,229.4,Team attended an industry conference
+CA01,2027-03,Accounting fees,21000,5000,16000,320.0,Annual tax return preparation
+CA01,2027-03,Bad debt expense,7300,2800,4500,160.7,Reserve recorded for one overdue customer

@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2027-03,Revenue,1318000,1239000,79000,6.4,First shipments of second generation device
+US01,2027-03,Cost of goods sold,689000,611000,78000,12.8,New device carries higher component costs
+US01,2027-03,Depreciation,59800,56400,3400,6.0,Testing equipment placed in service
+US01,2027-03,Commissions,41300,33700,7600,22.6,Sales team exceeded quarterly target
+US01,2027-03,Utilities,10900,12600,-1700,-13.5,Lower heating use at the plant

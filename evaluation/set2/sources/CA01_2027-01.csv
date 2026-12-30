@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2027-01,Revenue,541000,529000,12000,2.3,Annual price adjustment on renewed subscriptions
+CA01,2027-01,Payroll taxes,31200,18700,12500,66.8,Employer contribution limits reset in January
+CA01,2027-01,Cloud software,22400,24900,-2500,-10.0,Unused licenses cancelled at renewal
+CA01,2027-01,Recruiting fees,16000,4500,11500,255.6,Agency fee for a senior developer hire
+CA01,2027-01,Bank charges,1420,1420,0,0.0,Monthly plan fee unchanged

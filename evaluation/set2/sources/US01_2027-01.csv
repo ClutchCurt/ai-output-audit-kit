@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2027-01,Revenue,1182000,1476000,-294000,-19.9,Seasonal slowdown after year-end hardware orders
+US01,2027-01,Cost of goods sold,604000,742000,-138000,-18.6,Fewer hardware units shipped
+US01,2027-01,Research and development,88500,71200,17300,24.3,Prototype materials for second generation device
+US01,2027-01,Insurance expense,14300,12900,1400,10.9,Liability coverage extended to new product line
+US01,2027-01,Scrap and rework,5200,9700,-4500,-46.4,Improved soldering process on assembly line

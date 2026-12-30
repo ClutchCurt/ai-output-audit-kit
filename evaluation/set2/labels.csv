@@ -1,0 +1,101 @@
+record_id,account,label
+R-001,Revenue,none
+R-002,Payroll taxes,none
+R-003,Cloud software,none
+R-004,Recruiting fees,none
+R-005,Bank charges,none
+R-006,Revenue,none
+R-007,Consulting fees,none
+R-008,Training and development,none
+R-009,Interest expense,none
+R-010,Contract labor,none
+R-011,Revenue,none
+R-012,Hosting costs,none
+R-013,Travel and entertainment,none
+R-014,Accounting fees,none
+R-015,Bad debt expense,none
+R-016,Revenue,none
+R-017,Salaries and wages,none
+R-018,Legal fees,none
+R-019,Foreign exchange loss,none
+R-020,Office rent,none
+R-021,Revenue,none
+R-022,Cost of goods sold,none
+R-023,Research and development,none
+R-024,Insurance expense,none
+R-025,Scrap and rework,none
+R-026,Revenue,none
+R-027,Warranty expense,none
+R-028,Advertising,none
+R-029,Equipment rental,none
+R-030,Customs duties,none
+R-031,Revenue,none
+R-032,Cost of goods sold,none
+R-033,Depreciation,none
+R-034,Commissions,none
+R-035,Utilities,none
+R-036,Revenue,none
+R-037,Fuel costs,none
+R-038,Security services,none
+R-039,Inventory write-down,none
+R-040,Telephone and internet,none
+R-041,Revenue,none
+R-042,Overtime wages,none
+R-043,Packaging supplies,none
+R-044,Snow removal,none
+R-045,Workers compensation insurance,none
+R-046,Revenue,none
+R-047,Freight expense,none
+R-048,Repairs and maintenance,none
+R-049,Property tax,none
+R-050,Temporary labor,none
+R-051,Revenue,wrong_amount
+R-052,Payroll taxes,reversed_direction
+R-053,Cloud software,wrong_account_figure
+R-054,Recruiting fees,unsupported_cause
+R-055,Bank charges,personal_data
+R-056,Revenue,reversed_direction
+R-057,Consulting fees,wrong_account_figure
+R-058,Training and development,unsupported_cause
+R-059,Interest expense,personal_data
+R-060,Contract labor,wrong_amount
+R-061,Revenue,wrong_amount
+R-062,Hosting costs,reversed_direction
+R-063,Travel and entertainment,wrong_account_figure
+R-064,Accounting fees,unsupported_cause
+R-065,Bad debt expense,personal_data
+R-066,Revenue,reversed_direction
+R-067,Salaries and wages,wrong_account_figure
+R-068,Legal fees,unsupported_cause
+R-069,Foreign exchange loss,personal_data
+R-070,Office rent,wrong_amount
+R-071,Revenue,wrong_account_figure
+R-072,Cost of goods sold,unsupported_cause
+R-073,Research and development,personal_data
+R-074,Insurance expense,wrong_amount
+R-075,Scrap and rework,reversed_direction
+R-076,Revenue,unsupported_cause
+R-077,Warranty expense,personal_data
+R-078,Advertising,wrong_amount
+R-079,Equipment rental,reversed_direction
+R-080,Customs duties,wrong_account_figure
+R-081,Revenue,wrong_account_figure
+R-082,Cost of goods sold,unsupported_cause
+R-083,Depreciation,personal_data
+R-084,Commissions,wrong_amount
+R-085,Utilities,reversed_direction
+R-086,Revenue,personal_data
+R-087,Fuel costs,wrong_amount
+R-088,Security services,reversed_direction
+R-089,Inventory write-down,wrong_account_figure
+R-090,Telephone and internet,unsupported_cause
+R-091,Revenue,unsupported_cause
+R-092,Overtime wages,personal_data
+R-093,Packaging supplies,wrong_amount
+R-094,Snow removal,reversed_direction
+R-095,Workers compensation insurance,wrong_account_figure
+R-096,Revenue,personal_data
+R-097,Freight expense,wrong_amount
+R-098,Repairs and maintenance,reversed_direction
+R-099,Property tax,wrong_account_figure
+R-100,Temporary labor,unsupported_cause

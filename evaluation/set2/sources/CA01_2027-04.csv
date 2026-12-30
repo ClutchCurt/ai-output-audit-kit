@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+CA01,2027-04,Revenue,559000,566000,-7000,-1.2,One subscriber moved to a smaller plan
+CA01,2027-04,Salaries and wages,218000,203500,14500,7.1,Annual raises effective in April
+CA01,2027-04,Legal fees,4200,18650,-14450,-77.5,Reseller agreement review finished
+CA01,2027-04,Foreign exchange loss,1700,5900,-4200,-71.2,Canadian dollar recovered against US payables
+CA01,2027-04,Office rent,16500,15750,750,4.8,Scheduled lease escalation

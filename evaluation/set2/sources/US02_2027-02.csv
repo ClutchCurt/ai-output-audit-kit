@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US02,2027-02,Revenue,889000,802000,87000,10.8,Distributor customers restocked spring items
+US02,2027-02,Overtime wages,15400,8200,7200,87.8,Extended hours to load spring orders
+US02,2027-02,Packaging supplies,20700,16900,3800,22.5,Bulk carton purchase ahead of supplier price change
+US02,2027-02,Snow removal,1900,6700,-4800,-71.6,Milder weather in February
+US02,2027-02,Workers compensation insurance,9400,8850,550,6.2,Higher payroll base in quarterly audit

@@ -1,0 +1,6 @@
+entity,period,account,current,prior,variance,variance_pct,driver
+US01,2027-02,Revenue,1239000,1182000,57000,4.8,Two large school district orders
+US01,2027-02,Warranty expense,24100,27300,-3200,-11.7,Fewer claims on older devices
+US01,2027-02,Advertising,36800,21500,15300,71.2,Campaign launch for second generation device
+US01,2027-02,Equipment rental,7600,7600,0,0.0,Same forklift lease terms
+US01,2027-02,Customs duties,18900,11400,7500,65.8,Larger component import from overseas supplier
