@@ -6,12 +6,13 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Mapping
 
 import yaml
 
 KNOWN_PII_DETECTORS = ("email", "phone", "ssn", "credit_card")
-_TOP_LEVEL_KEYS = {"required_fields", "grounding", "tieout", "pii", "sampling"}
+_TOP_LEVEL_KEYS = {"required_fields", "grounding", "tieout", "pii", "sampling", "table"}
 
 
 class ConfigError(ValueError):
@@ -35,6 +36,7 @@ class GroundingRule:
 class TieoutRule:
     abs_tolerance: float = 0.5
     rel_tolerance: float = 0.0
+    pct_tolerance: float = 0.05
 
 
 @dataclass(frozen=True)
@@ -50,12 +52,23 @@ class SamplingRule:
 
 
 @dataclass(frozen=True)
+class TableRule:
+    """Column names for sources that are account tables. Turns on row-level tie-out and C6."""
+
+    account_column: str = "account"
+    current_column: str = "current"
+    prior_column: str = "prior"
+    abbreviations: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Rules:
     required_fields: tuple[FieldRule, ...]
     grounding: GroundingRule
     tieout: TieoutRule
     pii: PiiRule
     sampling: SamplingRule
+    table: TableRule | None = None
 
 
 def load_rules(path: str | Path) -> Rules:
@@ -81,14 +94,16 @@ def parse_rules(raw: Any) -> Rules:
         tieout=_parse_tieout(_section(raw, "tieout")),
         pii=_parse_pii(_section(raw, "pii")),
         sampling=_parse_sampling(_section(raw, "sampling")),
+        table=_parse_table(_section(raw, "table")) if "table" in raw else None,
     )
 
 
 _SECTION_KEYS = {
     "grounding": {"min_overlap", "neutral_terms"},
-    "tieout": {"abs_tolerance", "rel_tolerance"},
+    "tieout": {"abs_tolerance", "rel_tolerance", "pct_tolerance"},
     "pii": {"detectors"},
     "sampling": {"rate", "min_items", "seed"},
+    "table": {"account_column", "current_column", "prior_column", "abbreviations"},
 }
 _FIELD_KEYS = {"name", "pattern", "allowed"}
 
@@ -164,7 +179,19 @@ def _parse_tieout(section: dict) -> TieoutRule:
     return TieoutRule(
         abs_tolerance=_number(section, "abs_tolerance", 0.5, 0.0, None, "tieout"),
         rel_tolerance=_number(section, "rel_tolerance", 0.0, 0.0, 1.0, "tieout"),
+        pct_tolerance=_number(section, "pct_tolerance", 0.05, 0.0, 100.0, "tieout"),
     )
+
+
+def _parse_table(section: dict) -> TableRule:
+    columns = {k: section[k] for k in ("account_column", "current_column", "prior_column") if k in section}
+    abbreviations = section.get("abbreviations") or {}
+    if not isinstance(abbreviations, dict):
+        raise ConfigError("table.abbreviations must be a mapping")
+    for value in [*columns.values(), *abbreviations, *abbreviations.values()]:
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigError(f"table settings must be non-empty text, got {value!r}")
+    return TableRule(**columns, abbreviations=MappingProxyType(dict(abbreviations)))
 
 
 def _parse_pii(section: dict) -> PiiRule:

@@ -20,7 +20,8 @@ def test_one_unsupported_sentence_fails_the_whole_output():
     )
     result = check_grounding(record, SOURCE, RULE)
     assert result.status is Status.FAIL
-    assert "pending acquisition" in result.detail
+    assert "sentence 2" in result.detail
+    assert "acquisition" not in result.detail  # evidence points to the sentence, never quotes it
 
 
 def test_missing_source_is_not_tested():

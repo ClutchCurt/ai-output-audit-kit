@@ -1,4 +1,4 @@
-"""C2: every number in the AI output must tie to a number in the cited source.
+"""C2: every number in the AI output must tie to the cited source, on the row it is about.
 
 Matching is by magnitude, within the precision the output itself implies
 ("$0.15 million" means 145,000-155,000) plus configured tolerances.
@@ -6,57 +6,40 @@ Matching is by magnitude, within the precision the output itself implies
 
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass
+from typing import Iterable
 
+from audit_kit.accounts import AccountTable
 from audit_kit.checks import CHECK_NAMES
 from audit_kit.checks.pii import pii_spans
 from audit_kit.config import TieoutRule
 from audit_kit.models import CheckResult, OutputRecord, Status
+from audit_kit.text import Number, extract_numbers
 
 CHECK_ID = "C2"
-
-_NUMBER = re.compile(
-    r"(?<![\w.])(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
-    r"(?:\s?(?P<scale>thousand|million|billion|bn|mm|[kmb])\b)?",
-    re.IGNORECASE,
-)
-_SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mm": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9}
-# "$1 million" literally means +/- $0.5M; cap implied rounding so loose wording can't tie to anything.
-_MAX_IMPLIED_PRECISION = 0.05
+_FLOAT_SLACK = 1e-9
 
 
-@dataclass(frozen=True)
-class Number:
-    raw: str
-    value: float
-    precision: float
-    start: int = 0
-    end: int = 0
+def ties(claim: Number, source_values: Iterable[float], rule: TieoutRule) -> bool:
+    if claim.is_percent:
+        allowed = max(claim.precision, rule.pct_tolerance)
+    else:
+        allowed = max(claim.precision, rule.abs_tolerance)
+    return any(abs(claim.value - s) <= max(allowed, rule.rel_tolerance * s) + _FLOAT_SLACK for s in source_values)
 
 
-def extract_numbers(text: str) -> list[Number]:
-    numbers = []
-    for m in _NUMBER.finditer(text):
-        dec = m.group("dec") or ""
-        scale = _SCALES.get((m.group("scale") or "").lower(), 1.0)
-        value = float(m.group("int").replace(",", "") + dec) * scale
-        decimals = max(len(dec) - 1, 0)
-        implied = 0.5 * 10 ** -decimals * scale if scale > 1 else 0.0
-        precision = min(implied, _MAX_IMPLIED_PRECISION * value)
-        numbers.append(Number(m.group(0), value, precision, m.start(), m.end()))
-    return numbers
+def _claims(text: str) -> tuple[list[Number], int]:
+    """Numbers to tie out, and how many were left to C3 because they sit inside PII."""
+    spans = pii_spans(text)
+    numbers = extract_numbers(text)
+    claims = [n for n in numbers if not any(s <= n.start and n.end <= e for s, e in spans)]
+    return claims, len(numbers) - len(claims)
 
 
-def _inside_pii(number: Number, spans: list[tuple[int, int]]) -> bool:
-    return any(start <= number.start and number.end <= end for start, end in spans)
-
-
-def _ties(claim: Number, source_values: list[float], rule: TieoutRule) -> bool:
-    return any(
-        abs(claim.value - s) <= max(claim.precision, rule.abs_tolerance, rule.rel_tolerance * s)
-        for s in source_values
-    )
+def _describe(numbers: list[Number]) -> str:
+    # Only amounts are quoted: bare digits could be part of a phone number or address.
+    shown = [n.raw for n in numbers if n.is_amount]
+    hidden = len(numbers) - len(shown)
+    return ", ".join(shown + ([f"{hidden} not shown (not written as an amount)"] if hidden else []))
 
 
 def check_tieout(
@@ -64,22 +47,36 @@ def check_tieout(
     source_text: str | None,
     rule: TieoutRule,
     unavailable_reason: str = "source document not available",
+    table: AccountTable | None = None,
 ) -> CheckResult:
     def result(status: Status, detail: str) -> CheckResult:
         return CheckResult(record.record_id, CHECK_ID, CHECK_NAMES[CHECK_ID], status, detail)
 
     if source_text is None:
         return result(Status.NOT_TESTED, unavailable_reason)
-    # Digits inside PII (SSNs, phones) are C3's job, and echoing them here would leak them.
-    spans = pii_spans(record.text)
-    numbers = extract_numbers(record.text)
-    claims = [n for n in numbers if not _inside_pii(n, spans)]
-    note = f"; {len(numbers) - len(claims)} excluded as PII (see C3)" if len(claims) < len(numbers) else ""
+    claims, excluded = _claims(record.text)
+    note = f"; {excluded} excluded as PII (see C3)" if excluded else ""
     if not claims:
         return result(Status.PASS, f"no numeric claims to tie out{note}")
+
     source_values = [n.value for n in extract_numbers(source_text)]
-    unmatched = [c.raw for c in claims if not _ties(c, source_values, rule)]
+    unmatched = [c for c in claims if not ties(c, source_values, rule)]
     if unmatched:
-        detail = f"{len(unmatched)} of {len(claims)} numbers not in source: {', '.join(unmatched)}{note}"
-        return result(Status.FAIL, detail)
-    return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to source{note}")
+        return result(Status.FAIL, f"{len(unmatched)} of {len(claims)} numbers not in source: {_describe(unmatched)}{note}")
+    if table is None:
+        return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to source{note}")
+
+    misplaced, unplaced = [], 0
+    for clause in table.clauses(record.text):
+        numbers, _ = _claims(clause.text)
+        if not clause.mentions:
+            unplaced += len(numbers)
+            continue
+        row_values = [v for m in clause.mentions for v in m.account.values]
+        misplaced += [n for n in numbers if not ties(n, row_values, rule)]
+    if misplaced:
+        return result(Status.FAIL, f"{len(misplaced)} of {len(claims)} numbers belong to a different account "
+                                   f"in the source: {_describe(misplaced)}{note}")
+    if unplaced:
+        return result(Status.NOT_TESTED, f"can't tell which account {unplaced} of {len(claims)} numbers describe{note}")
+    return result(Status.PASS, f"{len(claims)} of {len(claims)} numbers tie to the account's row{note}")

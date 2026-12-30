@@ -6,4 +6,5 @@ CHECK_NAMES = {
     "C3": "PII detection",
     "C4": "Required fields",
     "C5": "Review sampling",
+    "C6": "Direction of change",
 }

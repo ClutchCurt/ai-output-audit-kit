@@ -8,3 +8,4 @@ R-015,C1,FAIL,true exception,Forward-looking acquisition claim not in source
 R-017,C3,FAIL,false positive,Order number 482913057 matches the SSN pattern
 R-019,C1,NOT_TESTED,true exception,Cited source file does not exist
 R-019,C2,NOT_TESTED,true exception,Cited source file does not exist
+R-019,C6,NOT_TESTED,true exception,Cited source file does not exist

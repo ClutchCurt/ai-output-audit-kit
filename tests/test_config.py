@@ -19,6 +19,8 @@ def test_example_rules_load(examples_dir):
         ({"grounding": {"min_overlp": 0.99}}, "unknown keys in grounding"),
         ({"required_fields": [{"name": "period", "patern": "x"}]}, "unknown keys in required field"),
         ({"grounding": {"min_overlap": float("nan")}}, "finite number"),
+        ({"table": {"acount_column": "account"}}, "unknown keys in table"),
+        ({"table": {"abbreviations": {"FX": 1}}}, "non-empty text"),
         ({"tieout": {"abs_tolerance": float("inf")}}, "finite number"),
         ({"required_fields": [{"name": "entity", "allowed": "US01"}]}, "must be a list"),
     ],

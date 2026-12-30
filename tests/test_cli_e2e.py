@@ -53,7 +53,7 @@ def test_untrusted_output_text_is_escaped_in_signoff(tmp_path, examples_dir):
     outputs = tmp_path / "outputs.csv"
     outputs.write_text(
         "record_id,entity,period,model,source_ref,output_text\n"
-        'R-001,US01,2026-10,m,US01_2026-10.csv,"<script>alert(1)</script> Unrelated pending acquisition."\n',
+        'R-<script>alert(1)</script>,US01,2026-10,m,US01_2026-10.csv,Unrelated pending acquisition.\n',
         encoding="utf-8",
     )
     out = tmp_path / "out"
@@ -62,6 +62,23 @@ def test_untrusted_output_text_is_escaped_in_signoff(tmp_path, examples_dir):
     assert code == 0
     html = (out / "signoff.html").read_text(encoding="utf-8")
     assert "<script>" not in html and "&lt;script&gt;" in html
+
+
+def test_personal_data_no_detector_recognizes_stays_out_of_the_evidence(tmp_path, examples_dir):
+    # v0.1 leaked these: grounding quoted the sentence, tie-out listed the digits, C4 echoed the field.
+    outputs = tmp_path / "outputs.csv"
+    outputs.write_text(
+        "record_id,entity,period,model,source_ref,output_text\n"
+        'R-001,Priya Raman,2026-10,m,US01_2026-10.csv,"Revenue increased $150,000. '
+        'Confirmed with Priya Raman (cell 555-0142, 18 Alder Rd)."\n',
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    assert main(["run", str(outputs), "--rules", str(examples_dir / "rules.yaml"),
+                 "--sources", str(examples_dir / "sources"), "--out", str(out)]) == 0
+    for name in ("evidence_log.csv", "evidence_log.json", "signoff.html"):
+        text = (out / name).read_text(encoding="utf-8")
+        assert not [leak for leak in ("Priya", "0142", "Alder") if leak in text], name
 
 
 def test_source_ref_cannot_escape_the_sources_directory(tmp_path, examples_dir):

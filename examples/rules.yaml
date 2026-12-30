@@ -24,6 +24,20 @@ tieout:
   # Absolute tolerance on top of the rounding implied by how the number is written.
   abs_tolerance: 0.5
   rel_tolerance: 0.0
+  # Percentages, in percentage points. Kept separate so a dollar tolerance can't excuse "5.3%" for "5.1%".
+  pct_tolerance: 0.05
+
+# Sources are account tables: tie each figure to its own account's row (C2) and check
+# "rose" / "fell" against current vs. prior (C6). Remove this section for free-text sources.
+table:
+  account_column: account
+  current_column: current
+  prior_column: prior
+  abbreviations:
+    COGS: cost of goods sold
+    T&E: travel and entertainment
+    FX: foreign exchange
+    R&D: research and development
 
 pii:
   detectors: [email, phone, ssn, credit_card]

@@ -1,27 +1,28 @@
 """Score the checks against labeled model outputs: what was caught, missed, and wrongly flagged.
 
-Usage: python evaluation/score.py
+Usage: python evaluation/score.py evaluation/set2
 """
 
 from __future__ import annotations
 
 import csv
 import math
+import sys
 from pathlib import Path
 
 from audit_kit.config import load_rules
 from audit_kit.inputs import load_outputs
 from audit_kit.runner import run_audit
 
-HERE = Path(__file__).resolve().parent
+RULES = Path(__file__).resolve().parent.parent / "examples" / "rules.yaml"
 CLEAN = "none"
-# Which check is designed to catch each error. "-" means no v0.1 check claims to.
+# Which check is designed to catch each error.
 INTENDED_CHECK = {
     "wrong_amount": "C2",
     "unsupported_cause": "C1",
     "personal_data": "C3",
-    "reversed_direction": "-",
-    "wrong_account_figure": "-",
+    "reversed_direction": "C6",
+    "wrong_account_figure": "C2",
 }
 
 
@@ -45,12 +46,12 @@ def load_labels(path: Path) -> dict[str, str]:
     return labels
 
 
-def score(here: Path = HERE) -> dict:
-    records = load_outputs(here / "outputs.csv")
-    labels = load_labels(here / "labels.csv")
+def score(folder: Path) -> dict:
+    records = load_outputs(folder / "outputs.csv")
+    labels = load_labels(folder / "labels.csv")
     if {r.record_id for r in records} != set(labels):
         raise ValueError("outputs.csv and labels.csv do not cover the same records")
-    run = run_audit(records, load_rules(here.parent / "examples" / "rules.yaml"), here / "sources")
+    run = run_audit(records, load_rules(RULES), folder / "sources")
     flags = {r.record_id: {e.check_id for e in run.exceptions_for(r.record_id)} for r in records}
 
     by_type = {}
@@ -77,7 +78,9 @@ def _rate(label: str, hits: int, total: int) -> str:
 
 
 def main() -> None:
-    result = score()
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    result = score(Path(sys.argv[1]))
     print(f"{'Error type':<22}{'Check':<7}{'Total':>5}{'By design':>11}{'By any':>8}  Missed")
     for error, row in result["by_type"].items():
         print(f"{error:<22}{row['check']:<7}{row['total']:>5}{row['caught_as_designed']:>11}"

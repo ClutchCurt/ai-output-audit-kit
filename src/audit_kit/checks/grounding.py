@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 
 from audit_kit.checks import CHECK_NAMES
-from audit_kit.checks.pii import redact
 from audit_kit.config import GroundingRule
 from audit_kit.models import CheckResult, OutputRecord, Status
+from audit_kit.text import split_sentences, stem
 
 CHECK_ID = "C1"
 
@@ -17,16 +17,8 @@ _STOPWORDS = frozenset(
 )
 
 
-def _stem(word: str) -> str:
-    return word[:-1] if len(word) > 4 and word.endswith("s") and not word.endswith("ss") else word
-
-
 def content_tokens(text: str) -> set[str]:
-    return {_stem(w) for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 3 and w not in _STOPWORDS}
-
-
-def _sentences(text: str) -> list[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    return {stem(w) for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 3 and w not in _STOPWORDS}
 
 
 def check_grounding(
@@ -45,17 +37,18 @@ def check_grounding(
     if not content_tokens(record.text):
         return result(Status.NOT_TESTED, "no recognizable words to ground (tokenizer is ASCII-only)")
     source = content_tokens(source_text)
-    neutral = {_stem(t) for t in rule.neutral_terms}
+    neutral = {stem(t) for t in rule.neutral_terms}
     scored = []
-    for sentence in _sentences(record.text):
+    for number, sentence in enumerate(split_sentences(record.text), 1):
         words = content_tokens(sentence) - neutral
         if words:
-            scored.append((sentence, len(words & source) / len(words)))
+            scored.append((number, len(words & source) / len(words)))
     if not scored:
         return result(Status.PASS, "no content words to ground")
-    weak = [(s, score) for s, score in scored if score < rule.min_overlap]
+    weak = [(n, score) for n, score in scored if score < rule.min_overlap]
     if weak:
-        detail = "; ".join(f'"{redact(s)[:90]}" overlap {score:.2f}' for s, score in weak)
+        # Point to the sentence instead of quoting it: it may hold personal data no detector recognizes.
+        detail = ", ".join(f"sentence {n} overlap {score:.2f}" for n, score in weak)
         return result(Status.FAIL, f"{len(weak)} of {len(scored)} sentences below {rule.min_overlap:.2f}: {detail}")
     lowest = min(score for _, score in scored)
     return result(Status.PASS, f"{len(scored)} sentences grounded, lowest overlap {lowest:.2f}")

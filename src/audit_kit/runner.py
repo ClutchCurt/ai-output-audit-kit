@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
+from audit_kit.accounts import build_table
 from audit_kit.checks import CHECK_NAMES
+from audit_kit.checks.direction import check_direction
 from audit_kit.checks.grounding import check_grounding
 from audit_kit.checks.pii import check_pii
 from audit_kit.checks.required import check_required
@@ -16,7 +18,7 @@ from audit_kit.config import Rules
 from audit_kit.inputs import load_source
 from audit_kit.models import CheckResult, OutputRecord, Status
 
-TESTED_CHECKS = ("C1", "C2", "C3", "C4")
+TESTED_CHECKS = ("C1", "C2", "C3", "C4", "C6")
 
 
 @dataclass(frozen=True)
@@ -34,13 +36,18 @@ class AuditRun:
 
 
 def _check_record(record: OutputRecord, rules: Rules, sources_dir: Path) -> list[CheckResult]:
-    source_text, reason = load_source(sources_dir, record.source_ref)
-    return [
-        check_grounding(record, source_text, rules.grounding, reason),
-        check_tieout(record, source_text, rules.tieout, reason),
+    source, reason = load_source(sources_dir, record.source_ref)
+    text = source.text if source else None
+    table = build_table(source.rows, rules.table) if source and rules.table else None
+    results = [
+        check_grounding(record, text, rules.grounding, reason),
+        check_tieout(record, text, rules.tieout, reason, table),
         check_pii(record, rules.pii),
         check_required(record, rules.required_fields),
     ]
+    if rules.table:
+        results.append(check_direction(record, table, rules.tieout, reason))
+    return results
 
 
 def run_audit(records: tuple[OutputRecord, ...], rules: Rules, sources_dir: Path) -> AuditRun:
@@ -54,6 +61,8 @@ def summarize(run: AuditRun) -> dict:
     checks = {}
     for check_id in TESTED_CHECKS:
         statuses = [r.status for r in run.results if r.check_id == check_id]
+        if not statuses:
+            continue
         checks[check_id] = {"name": CHECK_NAMES[check_id], **{s.value: statuses.count(s) for s in Status}}
     return {
         "records": len(run.records),

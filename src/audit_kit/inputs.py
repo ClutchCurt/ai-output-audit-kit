@@ -5,7 +5,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Mapping
 
 from audit_kit.models import OutputRecord
 
@@ -36,8 +38,14 @@ def load_outputs(path: Path) -> tuple[OutputRecord, ...]:
     return records
 
 
-def load_source(sources_dir: Path, ref: str) -> tuple[str | None, str]:
-    """Return (text, "") or (None, reason the source could not be used)."""
+@dataclass(frozen=True)
+class Source:
+    text: str
+    rows: tuple[Mapping[str, str], ...] = ()
+
+
+def load_source(sources_dir: Path, ref: str) -> tuple[Source | None, str]:
+    """Return (source, "") or (None, reason the source could not be used)."""
     if not ref:
         return None, "source_ref is blank"
     try:
@@ -57,8 +65,11 @@ def load_source(sources_dir: Path, ref: str) -> tuple[str | None, str]:
         return None, f"cannot read source file {ref}: {exc.strerror}"
     if path.suffix.lower() == ".csv":
         # Re-join cells with a separator that cannot be confused with a thousands comma.
-        text = "\n".join(" | ".join(row) for row in csv.reader(io.StringIO(text)))
-    return text, ""
+        lines = [[cell.strip() for cell in row] for row in csv.reader(io.StringIO(text)) if row]
+        header, body = (lines[0], lines[1:]) if lines else ([], [])
+        rows = tuple(dict(zip(header, row)) for row in body if len(row) == len(header))
+        return Source("\n".join(" | ".join(row) for row in lines), rows), ""
+    return Source(text), ""
 
 
 def sha256_file(path: Path) -> str:

@@ -1,8 +1,10 @@
 import pytest
 
-from audit_kit.checks.tieout import check_tieout, extract_numbers
-from audit_kit.config import TieoutRule
+from audit_kit.accounts import build_table
+from audit_kit.checks.tieout import check_tieout
+from audit_kit.config import TableRule, TieoutRule
 from audit_kit.models import Status
+from audit_kit.text import extract_numbers
 
 from conftest import make_record
 
@@ -56,3 +58,40 @@ def test_whole_number_scaled_claim_cannot_tie_loosely():
 def test_missing_source_is_not_tested_rather_than_passed():
     result = check_tieout(make_record("Revenue rose $150,000."), None, RULE)
     assert result.status is Status.NOT_TESTED
+
+
+ROWS = [
+    {"account": "Revenue", "current": "1250000", "prior": "1100000", "variance": "150000", "variance_pct": "13.6"},
+    {"account": "Freight expense", "current": "9500", "prior": "14200", "variance": "-4700", "variance_pct": "-33.1"},
+]
+TABLE = build_table(ROWS, TableRule())
+TABLE_TEXT = "\n".join(" | ".join(row.values()) for row in ROWS)
+
+
+def tie_to_row(text):
+    return check_tieout(make_record(text), TABLE_TEXT, RULE, table=TABLE)
+
+
+def test_real_figure_from_another_account_fails():
+    result = tie_to_row("Revenue rose $4,700 (13.6%).")
+    assert result.status is Status.FAIL
+    assert "different account" in result.detail and "4,700" in result.detail
+
+
+def test_figures_on_their_own_rows_pass_across_sentences():
+    assert tie_to_row("Revenue rose $150,000. Freight fell $4,700; it is now $9,500.").status is Status.PASS
+
+
+def test_figure_with_no_identifiable_account_is_not_tested():
+    assert tie_to_row("Spending came to $9,500.").status is Status.NOT_TESTED
+
+
+def test_percentages_do_not_get_the_dollar_tolerance():
+    assert tie_to_row("Revenue rose 13.8%.").status is Status.FAIL
+    assert tie_to_row("Revenue rose 13.6 percent.").status is Status.PASS
+    assert tie_to_row("Revenue rose 14%.").status is Status.PASS  # correctly rounded
+
+
+def test_bare_digits_are_not_echoed_in_evidence():
+    detail = tie_to_row("Revenue rose $150,000, per ext 5550142.").detail
+    assert "5550142" not in detail and "1 not shown" in detail
