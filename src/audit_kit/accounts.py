@@ -11,12 +11,20 @@ from audit_kit.text import extract_numbers, split_clauses, stem
 
 _GENERIC_WORDS = frozenset({"and", "of", "the", "expense"})
 _MIN_PARTIAL_MATCH = 0.5
+_DATE = re.compile(r"\d{4}-\d{1,2}(?:-\d{1,2})?|\d{1,2}/\d{1,2}/\d{2,4}")
+# Only openings like these continue the previous sentence's account; anything else may be a new subject.
+_FOLLOW_UP = re.compile(
+    r"(?:and\s+|but\s+)?(?:it|its|this|that|these|those|they|which|up|down|"
+    r"(?:the|an?)\s+(?:increase|decrease|change|variance|movement|balance|total|growth|decline|drop|rise|fall|reduction))\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
 class Account:
     name: str
     values: tuple[float, ...]
+    dates: tuple[float, ...]
     current: float | None
     prior: float | None
 
@@ -50,8 +58,10 @@ class AccountTable:
     def mentions(self, text: str) -> tuple[Mention, ...]:
         """Accounts named in full, or else the single best partial match ("freight" for "Freight expense")."""
         words: dict[str, int] = {}
-        for m in re.finditer(r"[a-z]+", text.lower()):
-            words.setdefault(stem(m.group(0)), m.start())
+        for m in re.finditer(r"[a-z]+", text, re.IGNORECASE):
+            # The article "a" isn't the "A" in "Product A".
+            if len(m.group(0)) > 1 or (m.group(0).isupper() and m.start() > 0):
+                words.setdefault(stem(m.group(0).lower()), m.start())
         found = []
         for account in self.accounts:
             name = _name_words(account.name)
@@ -60,21 +70,35 @@ class AccountTable:
                 found.append(Mention(account, len(hits) / len(name), min(hits)))
         found.sort(key=lambda m: (-m.score, m.start))
         full = tuple(m for m in found if m.score == 1)
-        return full or tuple(m for m in found[:1] if m.score >= _MIN_PARTIAL_MATCH)
+        best = full or tuple(m for m in found[:1] if m.score >= _MIN_PARTIAL_MATCH)
+        return () if any(self._shares_name(m.account, words) for m in best) else best
+
+    def _shares_name(self, account: Account, words: Mapping[str, int]) -> bool:
+        """True for "Interest" when the table has both Interest income and Interest expense."""
+        name = _all_words(account.name)
+        named = name & set(words)
+        return named != name and any(
+            _all_words(other.name) & set(words) == named for other in self.accounts if other.name != account.name
+        )
 
     def clauses(self, text: str) -> tuple[Clause, ...]:
-        """Split the output; a clause that names no account inherits the previous clause's."""
+        """Split the output; a follow-up like "It fell..." inherits the previous clause's account."""
         clauses: list[Clause] = []
         previous: tuple[Mention, ...] = ()
         for part in split_clauses(self.expand(text)):
             mentions = self.mentions(part)
-            clauses.append(Clause(part, mentions or previous, inherited=not mentions))
-            previous = mentions or previous
+            inherited = not mentions and _FOLLOW_UP.match(part) is not None
+            clauses.append(Clause(part, previous if inherited else mentions, inherited))
+            previous = clauses[-1].mentions
         return tuple(clauses)
 
 
+def _all_words(name: str) -> set[str]:
+    return {stem(w) for w in re.findall(r"[a-z]+", name.lower())}
+
+
 def _name_words(name: str) -> list[str]:
-    words = [stem(w) for w in re.findall(r"[a-z]+", name.lower())]
+    words = sorted(_all_words(name))
     return [w for w in words if w not in _GENERIC_WORDS] or words
 
 
@@ -96,11 +120,14 @@ def build_table(rows: Sequence[Mapping[str, str]], rule: TableRule) -> AccountTa
     names = [row[rule.account_column] for row in rows]
     accounts = []
     for row, name in zip(rows, names):
-        values = tuple(n.value for cell in row.values() for n in extract_numbers(cell))
+        dates = [cell for cell in row.values() if _DATE.fullmatch(cell.strip())]
+        amounts = [cell for cell in row.values() if cell not in dates]
         # An account listed twice has no single current/prior pair, so its direction can't be tested.
         unique = names.count(name) == 1
         accounts.append(Account(
-            name, values,
+            name,
+            tuple(n.value for cell in amounts for n in extract_numbers(cell)),
+            tuple(n.value for cell in dates for n in extract_numbers(cell)),
             _to_number(row[rule.current_column]) if unique else None,
             _to_number(row[rule.prior_column]) if unique else None,
         ))

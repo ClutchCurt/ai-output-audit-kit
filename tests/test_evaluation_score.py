@@ -52,6 +52,21 @@ def test_wilson_interval_matches_known_value():
     assert low == pytest.approx(0.566, abs=0.001) and high == pytest.approx(1.0)
 
 
+def test_published_unseen_results_match_the_code():
+    # evaluation/README.md and README.md quote these numbers.
+    result = score_module.score(ROOT / "evaluation" / "set2")
+    caught = {e: (r["caught_as_designed"], r["caught_by_any"]) for e, r in result["by_type"].items()}
+    assert caught == {
+        "wrong_amount": (10, 10),
+        "unsupported_cause": (9, 9),
+        "personal_data": (2, 10),
+        "reversed_direction": (10, 10),
+        "wrong_account_figure": (10, 10),
+    }
+    assert result["clean_total"] == 50
+    assert result["false_flags"] == {"R-005": ["C6"], "R-049": ["C1"]}
+
+
 def test_published_results_match_the_code():
     # evaluation/README.md quotes these numbers. If a check changes them, update the write-up too.
     result = score_module.score(ROOT / "evaluation" / "set1")
@@ -63,4 +78,4 @@ def test_published_results_match_the_code():
         "reversed_direction": (5, 5),
         "wrong_account_figure": (5, 5),
     }
-    assert (result["clean_total"], result["false_flags"]) == (25, {})
+    assert (result["clean_total"], result["false_flags"]) == (25, {"R-013": ["C6"]})

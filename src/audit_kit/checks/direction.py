@@ -39,6 +39,8 @@ _LEADS_TO_NUMBER = re.compile(
 )
 _LEADS_TO_ACCOUNT = re.compile(r"\s+(?:in\s+)?(?:the\s+)?", re.IGNORECASE)
 _VERSUS = re.compile(r"\W*(?:versus|vs\.?|compared (?:to|with)|(?:up |down )?from)\s*\$?\s*", re.IGNORECASE)
+_NEGATION = re.compile(r"(?:\b(?:not|no|never|without|neither|nor)|n['’]t)\b(?:\s+\w+){0,2}\s*$", re.IGNORECASE)
+_SIGNED = re.compile(r"(?<![\w)])([+-])\s?\$?\d")
 # "Roughly flat" is fair for a change this small, as a share of the prior amount.
 _FLAT_LIMIT = 0.01
 
@@ -47,15 +49,30 @@ def _subjects(clause: Clause) -> tuple[Mention, ...]:
     """Accounts the clause is about, leaving out any named only in its cause."""
     if clause.inherited:  # positions belong to the earlier clause that named them
         return clause.mentions
-    first = min(m.start for m in clause.mentions)
-    cause = _CAUSE.search(clause.text, first)
-    return tuple(m for m in clause.mentions if cause is None or m.start < cause.start())
+    text = clause.text
+    for mention in clause.mentions:  # "Due to affiliates" is a name, not a cause
+        text = _without_name(text, mention.account)
+    cause = _CAUSE.search(text, min(m.start for m in clause.mentions))
+    return tuple(m for m in clause.mentions if cause is None or m.start < cause.start()) or clause.mentions[:1]
 
 
 def _without_name(text: str, account: Account) -> str:
     """Blank out the account name so "Inventory write down" isn't read as a decrease."""
     pattern = r"[\s-]+".join(re.escape(w) for w in re.split(r"[\s-]+", account.name))
     return re.sub(pattern, lambda m: "_" * len(m.group(0)), text, flags=re.IGNORECASE)
+
+
+def _unclear_wording(text: str) -> bool:
+    """A direction word that isn't part of a stated cause, so it may describe the account."""
+    for word in _WORD.finditer(text):
+        causes = [c.end() for c in _CAUSE.finditer(text, 0, word.start())]
+        if not causes or ", " in text[causes[-1]:word.start()]:
+            return True
+    return False
+
+
+def _negated(text: str) -> bool:
+    return any(_NEGATION.search(text[: word.start()]) for word in _WORD.finditer(text))
 
 
 def stated_direction(clause: Clause, mention: Mention) -> str | None:
@@ -77,6 +94,12 @@ def stated_direction(clause: Clause, mention: Mention) -> str | None:
         for _, end, direction in words:
             if end <= mention.start and _LEADS_TO_ACCOUNT.fullmatch(text[end:mention.start]):
                 return direction
+        after_aside = re.match(r"\w+,[^,]*,\s+(?:\w+\s+)?", text[mention.start:])
+        for start, _, direction in words:
+            if after_aside and start == mention.start + after_aside.end():
+                return direction
+    if not words and (signs := set(_SIGNED.findall(text))) and len(signs) == 1:
+        return UP if signs == {"+"} else DOWN
     return None
 
 
@@ -120,8 +143,10 @@ def check_direction(
     def result(status: Status, detail: str) -> CheckResult:
         return CheckResult(record.record_id, CHECK_ID, CHECK_NAMES[CHECK_ID], status, detail)
 
+    if not record.text.strip():
+        return result(Status.NOT_TESTED, "output text is blank")
     if table is None:
-        return result(Status.NOT_TESTED, unavailable_reason or "source is not a table with the configured columns")
+        return result(Status.NOT_TESTED, unavailable_reason or "source is not an even table with the configured columns")
     problems, untested, tested = [], [], 0
     for clause in table.clauses(record.text):
         if not clause.mentions:
@@ -138,6 +163,13 @@ def check_direction(
         if account.current is None or account.prior is None:
             if stated:
                 untested.append(f"no single current and prior amount for {account.name}")
+            continue
+        text = _without_name(clause.text, account)
+        if _negated(text) or (stated is None and _unclear_wording(text)):
+            untested.append(f"unclear wording about {account.name}")
+            continue
+        if stated and min(account.current, account.prior) < 0:
+            untested.append(f"{account.name} has a negative balance, so up and down are ambiguous")
             continue
         shown = f"{account.name}: source shows {actual_direction(account)} ({account.prior:,.0f} to {account.current:,.0f})"
         if stated and not _agrees(stated, account):

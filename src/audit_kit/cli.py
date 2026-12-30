@@ -52,7 +52,7 @@ def _print_summary(run: AuditRun, paths: list[Path]) -> None:
     summary = summarize(run)
     print(f"Audited {summary['records']} records.")
     for check_id, c in summary["checks"].items():
-        print(f"  {check_id} {c['name']:<18} pass {c['PASS']:>3}  fail {c['FAIL']:>3}  not tested {c['NOT_TESTED']:>3}")
+        print(f"  {check_id} {c['name']:<19} pass {c['PASS']:>3}  fail {c['FAIL']:>3}  not tested {c['NOT_TESTED']:>3}")
     print(f"  C5 Review sampling     {summary['selected_for_review']} selected "
           f"({summary['records_with_exceptions']} exceptions + random sample)")
     for path in paths:

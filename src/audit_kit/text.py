@@ -6,7 +6,9 @@ import re
 from dataclasses import dataclass
 
 _NUMBER = re.compile(
-    r"(?<![\w.])(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
+    r"(?:(?<![\w.])|(?<=USD)|(?<=CAD)|(?<=EUR)|(?<=GBP))"
+    r"(?<![a-z]\d,)(?<![a-z]\d\d,)(?<![a-z]\d{3},)"  # never read just the "000" of "XYZ999,000"
+    r"(?P<int>\d{1,3}(?:,\d{3})+|\d+|(?=\.\d))(?P<dec>\.\d+)?"
     r"(?:\s?(?:(?P<scale>thousand|million|billion|bn|mm|[kmb])\b|(?P<pct>%|percent\b)))?",
     re.IGNORECASE,
 )
@@ -36,8 +38,10 @@ def extract_numbers(text: str) -> list[Number]:
         decimals = max(len(dec) - 1, 0)
         implied = 0.5 * 10**-decimals * scale if scale > 1 or percent else 0.0
         precision = implied if percent else min(implied, _MAX_IMPLIED_PRECISION * value)
-        # A bare "555" could be part of a phone number or address; "$555", "5,550" and "5.5%" are amounts.
-        amount = scale > 1 or percent or bool(dec) or "," in m.group("int") or text[: m.start()].rstrip().endswith("$")
+        # "555", "14.03" or "4521 B" could be a phone number, birth date or address; "$555", "5,550" and "5K" are amounts.
+        unit = m.group("scale") or ""
+        attached = bool(unit) and (len(unit) > 2 or not m.group(0)[: -len(unit)].endswith(" "))
+        amount = percent or attached or "," in m.group("int") or text[: m.start()].rstrip().endswith("$")
         numbers.append(Number(m.group(0), value, precision, m.start(), m.end(), percent, amount))
     return numbers
 

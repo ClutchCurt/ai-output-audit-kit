@@ -6,6 +6,7 @@ Matching is by magnitude, within the precision the output itself implies
 
 from __future__ import annotations
 
+import re
 from typing import Iterable
 
 from audit_kit.accounts import AccountTable
@@ -17,6 +18,7 @@ from audit_kit.text import Number, extract_numbers
 
 CHECK_ID = "C2"
 _FLOAT_SLACK = 1e-9
+_SPELLED_OUT = re.compile(r"\b(?:hundred|thousand|million|billion)\b", re.IGNORECASE)
 
 
 def ties(claim: Number, source_values: Iterable[float], rule: TieoutRule) -> bool:
@@ -54,9 +56,13 @@ def check_tieout(
 
     if source_text is None:
         return result(Status.NOT_TESTED, unavailable_reason)
+    if not record.text.strip():
+        return result(Status.NOT_TESTED, "output text is blank")
     claims, excluded = _claims(record.text)
     note = f"; {excluded} excluded as PII (see C3)" if excluded else ""
     if not claims:
+        if _SPELLED_OUT.search(record.text):
+            return result(Status.NOT_TESTED, "amount written in words can't be tied out")
         return result(Status.PASS, f"no numeric claims to tie out{note}")
 
     source_values = [n.value for n in extract_numbers(source_text)]
@@ -72,8 +78,10 @@ def check_tieout(
         if not clause.mentions:
             unplaced += len(numbers)
             continue
-        row_values = [v for m in clause.mentions for v in m.account.values]
-        misplaced += [n for n in numbers if not ties(n, row_values, rule)]
+        amounts = [v for m in clause.mentions for v in m.account.values]
+        dates = [v for m in clause.mentions for v in m.account.dates]
+        # "$2,026" must not tie to the 2026 in the period column.
+        misplaced += [n for n in numbers if not ties(n, amounts if n.is_amount else amounts + dates, rule)]
     if misplaced:
         return result(Status.FAIL, f"{len(misplaced)} of {len(claims)} numbers belong to a different account "
                                    f"in the source: {_describe(misplaced)}{note}")
